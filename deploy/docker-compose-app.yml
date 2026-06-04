@@ -1,0 +1,92 @@
+# ============================================================
+# 图书管理系统 —— 应用服务编排（5 个微服务）
+# 前置：① 已执行 `mvn -DskipTests package` 生成各模块 jar
+#       ② 基础设施已启动：cd deploy && docker compose up -d
+# 启动：cd deploy && docker compose -f docker-compose-app.yml up -d --build
+# 说明：JAVA_OPTS 注入 SkyWalking 探针，自动上报到 skywalking-oap:11800
+# ============================================================
+services:
+
+  library-gateway:
+    build:
+      context: ../library-gateway
+    image: library/gateway:1.0.0
+    container_name: library-gateway
+    environment:
+      NACOS_ADDR: nacos:8848
+      JAVA_OPTS: "-javaagent:/skywalking/agent/skywalking-agent.jar -Dskywalking.agent.service_name=library-gateway -Dskywalking.collector.backend_service=skywalking-oap:11800"
+    ports:
+      - "8080:8080"
+    networks: [library-net]
+
+  library-user:
+    build:
+      context: ../library-user
+    image: library/user:1.0.0
+    container_name: library-user
+    environment:
+      NACOS_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123456
+      JAVA_OPTS: "-javaagent:/skywalking/agent/skywalking-agent.jar -Dskywalking.agent.service_name=library-user -Dskywalking.collector.backend_service=skywalking-oap:11800"
+    ports:
+      - "8001:8001"
+    networks: [library-net]
+
+  library-book:
+    build:
+      context: ../library-book
+    image: library/book:1.0.0
+    container_name: library-book
+    environment:
+      NACOS_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123456
+      SEATA_ADDR: seata:8091
+      JAVA_OPTS: "-javaagent:/skywalking/agent/skywalking-agent.jar -Dskywalking.agent.service_name=library-book -Dskywalking.collector.backend_service=skywalking-oap:11800"
+    ports:
+      - "8002:8002"
+    networks: [library-net]
+
+  library-file:
+    build:
+      context: ../library-file
+    image: library/file:1.0.0
+    container_name: library-file
+    environment:
+      NACOS_ADDR: nacos:8848
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_PUBLIC_ENDPOINT: http://localhost:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: library
+      JAVA_OPTS: "-javaagent:/skywalking/agent/skywalking-agent.jar -Dskywalking.agent.service_name=library-file -Dskywalking.collector.backend_service=skywalking-oap:11800"
+    ports:
+      - "8003:8003"
+    networks: [library-net]
+
+  library-borrow:
+    build:
+      context: ../library-borrow
+    image: library/borrow:1.0.0
+    container_name: library-borrow
+    environment:
+      NACOS_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123456
+      SEATA_ADDR: seata:8091
+      JAVA_OPTS: "-javaagent:/skywalking/agent/skywalking-agent.jar -Dskywalking.agent.service_name=library-borrow -Dskywalking.collector.backend_service=skywalking-oap:11800"
+    ports:
+      - "8004:8004"
+    networks: [library-net]
+
+networks:
+  library-net:
+    external: true
+    name: library-net

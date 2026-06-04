@@ -1,0 +1,103 @@
+# ============================================================
+# 图书管理系统 —— 基础设施编排
+# 包含：MySQL、Nacos、Seata、SkyWalking(OAP+UI)、MinIO
+# 用法：cd deploy && docker compose up -d
+# ============================================================
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: library-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [library-net]
+
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: library-nacos
+    environment:
+      MODE: standalone
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [library-net]
+
+  seata:
+    image: seataio/seata-server:1.5.2
+    container_name: library-seata
+    environment:
+      SEATA_PORT: 8091
+      SEATA_IP: seata
+      STORE_MODE: file
+    ports:
+      - "8091:8091"
+      - "7091:7091"
+    networks: [library-net]
+
+  skywalking-oap:
+    image: apache/skywalking-oap-server:9.4.0
+    container_name: library-skywalking-oap
+    environment:
+      SW_STORAGE: h2
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "11800:11800"   # gRPC，探针上报
+      - "12800:12800"   # HTTP / GraphQL
+    networks: [library-net]
+
+  skywalking-ui:
+    image: apache/skywalking-ui:9.4.0
+    container_name: library-skywalking-ui
+    depends_on:
+      - skywalking-oap
+    environment:
+      SW_OAP_ADDRESS: http://skywalking-oap:12800
+    ports:
+      - "8088:8080"     # 链路追踪控制台 http://localhost:8088
+    networks: [library-net]
+
+  minio:
+    image: minio/minio:RELEASE.2023-09-23T03-47-50Z
+    container_name: library-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"     # S3 API
+      - "9001:9001"     # 控制台 http://localhost:9001
+    volumes:
+      - minio-data:/data
+    networks: [library-net]
+
+volumes:
+  mysql-data:
+  minio-data:
+
+networks:
+  library-net:
+    driver: bridge
+    name: library-net

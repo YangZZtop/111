@@ -1,0 +1,53 @@
+### 图书管理系统接口测试（统一经网关 http://localhost:8080）
+### 可用 VS Code REST Client / IDEA HTTP Client 直接运行
+@gw = http://localhost:8080
+
+### 1. 登录（内置账号 admin / 123456）
+POST {{gw}}/api/user/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "123456" }
+
+### 2. 注册读者
+POST {{gw}}/api/user/register
+Content-Type: application/json
+
+{ "username": "lisi", "password": "123456", "role": "READER", "realName": "李四", "phone": "13700000000" }
+
+### 3. 分页查询图书
+GET {{gw}}/api/book/page?current=1&size=10
+
+### 4. 新增图书
+POST {{gw}}/api/book
+Content-Type: application/json
+
+{ "isbn": "9787111000000", "title": "算法导论", "author": "Thomas H. Cormen", "publisher": "机械工业出版社", "category": "计算机", "price": 128.00, "stock": 3 }
+
+### 5. 上传图书封面（MinIO）
+POST {{gw}}/api/file/upload
+Content-Type: multipart/form-data; boundary=----boundary
+
+------boundary
+Content-Disposition: form-data; name="file"; filename="cover.png"
+Content-Type: image/png
+
+< ./cover.png
+------boundary--
+
+### 6. 借书（Seata 分布式事务：插入借阅记录 + 扣减库存）
+POST {{gw}}/api/borrow
+Content-Type: application/json
+
+{ "userId": 2, "bookId": 1 }
+
+### 7. 借阅记录分页
+GET {{gw}}/api/borrow/page?userId=2&current=1&size=10
+
+### 8. 还书（恢复库存）
+PUT {{gw}}/api/borrow/1/return
+
+### 9. Nacos 动态配置公告
+GET {{gw}}/api/book/notice
+
+### 10. 限流验证：连续快速请求图书服务，超过 QPS 阈值返回 429
+GET {{gw}}/api/book/page?current=1&size=10

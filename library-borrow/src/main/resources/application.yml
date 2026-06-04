@@ -1,0 +1,49 @@
+server:
+  port: 8004
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/library_borrow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root123456}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+# 开启 Feign 对 Sentinel 的支持（熔断降级走 fallback）
+feign:
+  sentinel:
+    enabled: true
+  client:
+    config:
+      default:
+        connectTimeout: 3000
+        readTimeout: 5000
+
+# Seata 分布式事务（全局事务发起方 TM）
+seata:
+  enabled: true
+  application-id: library-borrow
+  tx-service-group: library_tx_group
+  enable-auto-data-source-proxy: true
+  service:
+    vgroup-mapping:
+      library_tx_group: default
+    grouplist:
+      default: ${SEATA_ADDR:127.0.0.1:8091}
+  registry:
+    type: file
+  config:
+    type: file
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.library: info
