@@ -1,0 +1,38 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: lb://library-user
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=2
+        - id: book-service
+          uri: lb://library-book
+          predicates:
+            - Path=/api/book/**
+          filters:
+            - StripPrefix=2
+        - id: borrow-service
+          uri: lb://library-borrow
+          predicates:
+            - Path=/api/borrow/**
+          filters:
+            - StripPrefix=2
+        - id: file-service
+          uri: lb://library-file
+          predicates:
+            - Path=/api/file/**
+          filters:
+            - StripPrefix=2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+logging:
+  level:
+    com.library: info

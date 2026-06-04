@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: library-book
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+      config:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        file-extension: yaml
+        # 加载 data-id=library-book.yaml 的动态配置（演示 Nacos Config）
+        refresh-enabled: true

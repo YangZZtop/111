@@ -1,0 +1,13 @@
+# ============================================================
+# Nacos Config 演示配置
+# 在 Nacos 控制台（http://localhost:8848/nacos）新建配置：
+#   Data ID : library-book.yaml
+#   Group   : DEFAULT_GROUP
+#   格式     : YAML
+# 粘贴以下内容并发布。修改后无需重启 library-book，
+# 借助 @RefreshScope 即可热更新（调 GET /api/book/notice 验证）。
+# ============================================================
+library:
+  book:
+    notice: "【Nacos 下发】本周新书上架：《Spring Cloud Alibaba 微服务实战》，欢迎借阅！"
+    default-borrow-days: 60

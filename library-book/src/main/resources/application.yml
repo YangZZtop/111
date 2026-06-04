@@ -1,0 +1,50 @@
+server:
+  port: 8002
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/library_book?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root123456}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 本地兜底公告（Nacos library-book.yaml 存在时会被覆盖）
+library:
+  book:
+    notice: "图书馆开放时间：周一至周日 8:00-22:00"
+    default-borrow-days: 30
+
+# Seata 分布式事务（参与者 RM）
+seata:
+  enabled: true
+  application-id: library-book
+  tx-service-group: library_tx_group
+  enable-auto-data-source-proxy: true
+  service:
+    vgroup-mapping:
+      library_tx_group: default
+    grouplist:
+      default: ${SEATA_ADDR:127.0.0.1:8091}
+  registry:
+    type: file
+  config:
+    type: file
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.library: info
