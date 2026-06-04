@@ -103,6 +103,25 @@ curl -X POST http://localhost:8080/api/borrow \
   -d '{"userId":2,"bookId":1}'
 ```
 
+### 步骤 6：启动前端（读者端 / 管理端）
+
+前端为 Vue 3 + Vite + Element Plus 单页应用（全中文），统一经网关 `http://localhost:8080/api` 调用后端。
+
+```bash
+cd frontend
+npm install
+npm run dev   # 默认 http://localhost:5173
+```
+
+访问入口：
+
+| 端 | 地址 | 演示账号 |
+|---|---|---|
+| 读者端 | http://localhost:5173/reader/books | reader / 123456 |
+| 管理端 | http://localhost:5173/admin/login | admin / 123456 |
+
+> 网关已开启 CORS（`globalcors`），前端可直接跨域调用；如修改了网关端口，请同步调整 `frontend/src/api/index.js` 中的 `baseURL`。
+
 ## 四、关键接口
 
 | 方法 | 路径 | 说明 |
