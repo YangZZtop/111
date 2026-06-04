@@ -30,8 +30,8 @@ CREATE TABLE IF NOT EXISTS `tb_user` (
 -- 演示账号：密码均为 123456（MD5(123456 + library-cloud@2024)）
 INSERT INTO `tb_user` (`username`,`password`,`role`,`real_name`,`phone`,`email`,`create_time`,`update_time`)
 VALUES
-('admin','c20ad4d76fe97759aa27a0c99bff6710','ADMIN','管理员','13800000000','admin@library.com',NOW(),NOW()),
-('reader','c20ad4d76fe97759aa27a0c99bff6710','READER','张三','13900000000','reader@library.com',NOW(),NOW())
+('admin','6aef90d27e4f1cb7aa7bb3e716e82563','ADMIN','管理员','13800000000','admin@library.com',NOW(),NOW()),
+('reader','6aef90d27e4f1cb7aa7bb3e716e82563','READER','张三','13900000000','reader@library.com',NOW(),NOW())
 ON DUPLICATE KEY UPDATE `update_time`=NOW();
 
 -- ---------------------------------------------------------

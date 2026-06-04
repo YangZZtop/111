@@ -36,6 +36,9 @@
         <spring-cloud-alibaba.version>2021.0.5.0</spring-cloud-alibaba.version>
         <mybatis-plus.version>3.5.3.1</mybatis-plus.version>
         <minio.version>8.5.7</minio.version>
+        <springdoc.version>1.6.15</springdoc.version>
+        <!-- MinIO 8.5.7 需要 OkHttp 4.x 新签名，覆盖 Spring Boot 默认管理版本 -->
+        <okhttp3.version>4.11.0</okhttp3.version>
     </properties>
 
     <dependencyManagement>
@@ -63,6 +66,11 @@
                 <groupId>io.minio</groupId>
                 <artifactId>minio</artifactId>
                 <version>${minio.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-ui</artifactId>
+                <version>${springdoc.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.library</groupId>
