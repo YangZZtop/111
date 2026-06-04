@@ -1,31 +1,38 @@
 spring:
   cloud:
     gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
       routes:
         - id: user-service
           uri: lb://library-user
           predicates:
             - Path=/api/user/**
           filters:
-            - StripPrefix=2
+            - StripPrefix=1
         - id: book-service
           uri: lb://library-book
           predicates:
             - Path=/api/book/**
           filters:
-            - StripPrefix=2
+            - StripPrefix=1
         - id: borrow-service
           uri: lb://library-borrow
           predicates:
             - Path=/api/borrow/**
           filters:
-            - StripPrefix=2
+            - StripPrefix=1
         - id: file-service
           uri: lb://library-file
           predicates:
             - Path=/api/file/**
           filters:
-            - StripPrefix=2
+            - StripPrefix=1
 
 management:
   endpoints:
